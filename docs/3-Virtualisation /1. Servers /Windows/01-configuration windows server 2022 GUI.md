@@ -72,14 +72,20 @@ Séléctionner ```"Windows Server 2022 Standard Evaluation (expérience de burea
 **Configuration réseaux**
 
 ``` IP fixe:``` 
-- Dans *panneau de configuration* > *Réseau et internet* > *Centre réseau et partage* > *Ethernet* > *Propriétés* > *Protocole internet version 4 (TCP/IPv4)* > *Utiliser l'adresse IP suivante*
+- Dans *panneau de configuration* > *Réseau et internet* > *Centre réseau et partage* > *Ethernet1* > *Propriétés* > *Protocole internet version 4 (TCP/IPv4)* > *Utiliser l'adresse IP suivante*
+
+***vlan serveur***
+*Ethernet1*
 
 - **Adresse IP:** ```172.28.65.115``` 
 - **Masque de sous-réseau:** ```255.255.255.0``` 
 - **Passerelle par défaut** ```172.28.65.254``` 
 - **Utiliser l'adresse de serveur DNS suivante:** ```172.28.65.1``` 
 
-``` IP automatique:``` 
-- Dans *panneau de configuration* > *Réseau et internet* > *Centre réseau et partage* > *Ethernet* > *Propriétés* > *Protocole internet version 4 (TCP/IPv4)* > *Obtenir une adresse IP automatiquement*
-
 - **Utiliser l'adresse de serveur DNS suivante:** ```172.28.65.1``` 
+
+***vlan mana***
+*Ethernet2*
+
+- **Adresse IP:** ```10.0.130.115``` 
+- **Masque de sous-réseau:** ```255.255.255.0``` 

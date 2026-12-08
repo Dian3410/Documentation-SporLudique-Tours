@@ -185,4 +185,4 @@ www.tours.sportludique.fr. 85062 IN     A       221.87.137.1
 ;; SERVER: 121.183.90.205#53(121.183.90.205) (UDP)
 ;; WHEN: Mon Nov 02 16:36:44 CET 2026
 ;; MSG SIZE  rcvd: 70
-```
+```--

@@ -270,7 +270,7 @@ openssl x509 \
 ```
 sudo openssl genpkey -algorithm RSA \
     -pkeyopt rsa_keygen_bits:3072 \
-    -out serveur/cles/web.key
+    -out serveur/cles/wildcard.key
 ```
 
 > Explication de la commande :
@@ -279,7 +279,7 @@ sudo openssl genpkey -algorithm RSA \
 - `-algorithm RSA` : définit l'utilisation de l'algorithme RSA.
 - `-pkeyopt rsa_keygen_bits:3072` : définit la taille de la clé RSA à 3072 bits.
 - `-out` : indique le fichier dans lequel sera enregistrée la clé privée.
-- `web.key` : correspond à la clé privée du serveur Web.
+- `wildcard.key` : correspond à la clé privée du serveur Web.
 
 > Contrairement à la clé privée de l'autorité, cette clé n'est pas chiffrée par une phrase secrète. Cela permet notamment au serveur Apache de démarrer automatiquement sans demander de mot de passe. Elle doit cependant être protégée par des permissions strictes.
 
@@ -293,9 +293,9 @@ sudo openssl genpkey -algorithm RSA \
 
 ```
 sudo openssl req -new -sha256 \
-    -key serveur/cles/web.key \
-    -out serveur/demandes/web.csr \
-    -addext "subjectAltName=DNS:www.tours.sportludique.fr,DNS:tours.sportludique.fr"
+    -key serveur/cles/wildcard.key \
+    -out serveur/demandes/wildcard.csr \
+    -addext "subjectAltName=DNS:*.tours.sportludique.fr,DNS:tours.sportludique.fr"
 ```
 
 > Explication de la commande :
@@ -318,7 +318,7 @@ sudo openssl req -new -sha256 \
 
 ```
 openssl req \
-    -in serveur/demandes/web.csr \
+    -in serveur/demandes/wildcard.csr \
     -noout \
     -text
 ```
@@ -334,7 +334,7 @@ openssl req \
 
 ```
 X509v3 Subject Alternative Name:
-    DNS:www.tours.sportludique.fr, DNS:tours.sportludique.fr
+    DNS:*.tours.sportludique.fr, DNS:tours.sportludique.fr
 ```
 
 > Cette vérification permet de confirmer que les noms DNS nécessaires ont bien été intégrés à la demande de signature.
@@ -348,14 +348,13 @@ X509v3 Subject Alternative Name:
 > Exécutez la commande suivante depuis le répertoire pki-group :
 
 ```
-sudo openssl x509 -req -days 365 \
-    -in serveur/demandes/web.csr \
-    -CA autorite/certificats/ca-tours.crt \
-    -CAkey autorite/cles/ca-tours.key \
-    -CAserial autorite/ca.srl \
-    -CAcreateserial \
-    -out serveur/certificats/web.crt \
-    -copy_extensions copy
+openssl x509 -req -days 365 \
+  -in serveur/demandes/wildcard.csr \
+  -CA autorite/certificats/ca-intermediaire.crt \
+  -CAkey autorite/cles/ca-tours.key \
+  -CAserial autorite/ca.srl \
+  -out serveur/certificats/wildcard.crt \
+  -copy_extensions copy
 ```
 
 > Explication de la commande :
@@ -378,13 +377,8 @@ sudo openssl x509 -req -days 365 \
 > Affichez les informations principales du certificat :
 
 ```
-openssl x509 \
-    -in serveur/certificats/web.crt \
-    -noout \
-    -subject \
-    -issuer \
-    -dates \
-    -ext subjectAltName
+openssl x509 -in serveur/certificats/wildcard.crt \
+  -noout -subject -issuer -dates -ext subjectAltName
 ```
 
 > Explication de la commande :
@@ -411,26 +405,29 @@ openssl x509 \
 ```
 openssl verify \
     -CAfile autorite/certificats/ca-tours.crt \
-    serveur/certificats/web.crt
+    serveur/certificats/wildcard.crt
 ```
 
 > Explication de la commande :
 
 - `openssl verify` : permet de vérifier la validité d'un certificat.
 - `-CAfile` : indique le fichier contenant le certificat de l'autorité de confiance.
-- `serveur/certificats/web.crt` : correspond au certificat serveur à vérifier.
+- `serveur/certificats/wildcard.crt` : correspond au certificat serveur à vérifier.
 
 > Le résultat attendu est :
 
 ```
-serveur/certificats/web.crt: OK
+serveur/certificats/wildcard.crt: OK
 ```
 
 > Ce résultat indique que le certificat serveur a été correctement signé par l'autorité de certification fournie et que la vérification de sa signature est réussie.
 
 ## 8. Création d'une demande CSR pour l'autorité de certification
 
-> Dans le cadre de notre infrastructure, nous pouvons également créer une demande de signature de certificat pour l'autorité de certification. Cette demande permet notamment de solliciter la signature du certificat de l'autorité par une autorité supérieure, par exemple une autorité racine. Cette opération est différente de la génération d'un certificat auto-signé réalisée précédemment.
+> Dans le cadre de notre infrastructure, nous pouvons également créer une demande de signature de certificat pour l'autorité de certification. Cette demande permet notamment de solliciter la signature du certificat de l'autorité par une ausudo openssl req -new -sha256 \
+    -key autorite/cles/ca-tours.key \
+    -out autorite/demandes/ca-tours.csr \
+    -subj "/C=FR/O=SportLudique/CN=CA tours SportLudique"torité supérieure, par exemple une autorité racine. Cette opération est différente de la génération d'un certificat auto-signé réalisée précédemment.
 
 ### 8.1. Génération de la demande CSR de l'autorité
 
@@ -487,7 +484,33 @@ scp morgan@10.0.130.112:~/pki-group/autorite/demandes/ca-tours.csr \
 > Envoyez le certificat racine vers la machine distante :
 
 ```
-scp /home/fontaine/Téléchargements/sportludique-root.crt.pem \
+scp /home/fontaine/Téléchargements/spomorgan@serv-web:~/pki-group$ openssl s_client \
+  -connect www.tours.sportludique.fr:443 \
+  -servername www.tours.sportludique.fr \
+  -showcerts
+Connecting to 221.87.137.1
+CONNECTED(00000003)
+404791A1357F0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../ssl/record/rec_layer_s3.c:918:SSL alert number 40
+---
+no peer certificate available
+---
+No client certificate CA names sent
+Negotiated TLS1.3 group: <NULL>
+---
+SSL handshake has read 7 bytes and written 1567 bytes
+Verification: OK
+---
+New, (NONE), Cipher is (NONE)
+Protocol: TLSv1.3
+This TLS version forbids renegotiation.
+Compression: NONE
+Expansion: NONE
+No ALPN negotiated
+Early data was not sent
+Verify return code: 0 (ok)
+---
+morgan@serv-web:~/pki-group$ 
+rtludique-root.crt.pem \
     morgan@10.0.130.112:/home/morgan/
 ```
 
@@ -558,11 +581,11 @@ pki-group/
 │
 └── serveur/
     ├── certificats/
-    │   └── web.crt
+    │   └── wildcard.crt
     ├── cles/
-    │   └── web.key
+    │   └── wildcard.key
     └── demandes/
-        └── web.csr
+        └── wildcard.csr
 ```
 
 > Le fichier ca.srl est créé automatiquement lors de la première signature d'un certificat avec l'option -CAcreateserial. Il permet de conserver le numéro de série utilisé pour les certificats signés par l'autorité.
