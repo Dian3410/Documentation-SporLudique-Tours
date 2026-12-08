@@ -41,10 +41,37 @@
 
 **Réseau**
 
-```Pont:``` *Séléctionner le vlan requis (sptrs230,231..)*
+```Pont:``` *Séléctionner le vlan requis (sptrs230,231..)*paravirtualized
 
 ```Modèle:``` *Intel E1000*
 
 **Confirmation**
 
 - Vérifié l'ensemble des ressources modifier au besoin sinon créer la vm.
+
+**Configuration de la carte réseau**
+
+- Dans **/etc/network/networking**, ajoutez cette configuration 
+
+``` 
+# This file describes the network interfaces available on your system
+# and how to activate them. For more information, see interfaces(5).
+
+source /etc/network/interfaces.d/*
+
+# The loopback network interface
+auto lo
+iface lo inet loopback
+
+# The primary network interface
+allow-hotplug ens18
+iface ens18 inet static
+        address 172.28.65.110
+        netmask 255.255.255.0
+        gateway 172.28.65.254
+
+allow-hotplug ens19
+iface ens19 inet static
+        address 10.0.130.110
+        netmask 255.255.255.0
+``` 
