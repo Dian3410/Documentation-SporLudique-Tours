@@ -78,7 +78,7 @@ Séléctionner ```"Windows Server 2022 Standard Evaluation``` pour posséder une
 - Définissez l'adresse de **la carte réseau (1)**
 ```172.28.65.120``` 
 
-- Définissez la passerelle de **la carte réseau**
+- Définissez la passerelle de **la carte réseau (1)**
 ```172.28.65.254``` 
 
 - Définissez les serveurs DNS 

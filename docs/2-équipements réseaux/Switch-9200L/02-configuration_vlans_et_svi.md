@@ -28,7 +28,7 @@ Switch_tours(config-if)# ip address 192.168.230.1 255.255.255.0
 ```
 Switch_tours(config)# interface gigabitEthernet 1/0/22
 Switch_tours(config-if)# switchport mode trunk
-Switch_tours(config-if)# switchport trunk allows vlan 130,230
+Switch_tours(config-if)# switchport trunk allowed vlan 130,230
 ```
 ⚠️ **Attention :** Sur les switchs Cisco, lorsqu’on modifie la liste des VLAN autorisés sur une interface **trunk**, il faut renseigner **toute la liste des VLAN** à autoriser.  
 Sinon, les VLAN précédemment autorisés seront remplacés et seul le VLAN indiqué dans la nouvelle commande sera conservé.

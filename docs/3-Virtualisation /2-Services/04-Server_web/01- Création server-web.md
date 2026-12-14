@@ -115,7 +115,8 @@ sudo nano /etc/apache2/sites-available/sportludique-public.conf
 
     <Directory /var/www/sportludique-public>
         Options None
-        AllowOverride None
+        AllowOverride N
+X-Forwarded-Protoone
         Require all granted
     </Directory>
 
@@ -131,7 +132,8 @@ sudo nano /etc/apache2/sites-available/sportludique-public.conf
 - `DocumentRoot` : indique le dossier contenant les fichiers du site Web.
 - `Directory` : définit les autorisations d'accès au dossier du site.
 - `Options None` : désactive les options supplémentaires d'Apache pour ce dossier.
-- `AllowOverride None` : interdit la modification des règles Apache à l'aide d'un fichier `.htaccess`.
+- `AllowOverride None` : interdit la modification des règles Apache à l'aide 
+X-Forwarded-Protod'un fichier `.htaccess`.
 - `Require all granted` : autorise tous les clients à accéder au contenu du dossier.
 - `ErrorLog` : définit le fichier dans lequel seront enregistrées les erreurs.
 - `CustomLog` : définit le fichier dans lequel seront enregistrées les requêtes reçues par le site.

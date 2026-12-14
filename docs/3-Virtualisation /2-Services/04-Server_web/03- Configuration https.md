@@ -9,7 +9,7 @@
 ```
 - Certificat racine : sportludique-root.crt.pem
 - Certificat intermédiaire : ca-intermediaire.crt
-- Certificat serveur : web.crt
+- Certificat serveur : wildcard.crt
 ```
 
 > Le navigateur doit pouvoir vérifier cette chaîne afin de confirmer l'identité du serveur Web.
@@ -22,13 +22,13 @@
 
 ```
 sudo openssl x509 -req -days 365 \
-    -in serveur/demandes/web
+    -in serveur/demandes/wildcard.csr
     -CAserial autorite/ca.srl \.csr \
     -CA autorite/certificats/ca-intermediaire.crt \
     -CAkey autorite/cles/ca-tours.key \
     -CAserial autorite/ca.srl \
     -CAcreateserial \
-    -out serveur/certificats/web.crt \
+    -out serveur/certificats/wildcard.crt \
     -copy_extensions copy
 ```
 
@@ -63,7 +63,7 @@ sudo openssl x509 -req -days 365 \
 ```
 openssl verify \
     -CAfile autorite/certificats/ca-intermediaire.crt \
-    serveur/certificats/web.crt
+    serveur/certificats/wildcard.crt
 ```
 
 > Cette vérification utilise le certificat intermédiaire comme autorité de confiance. Pour vérifier toute la chaîne de certification, utilisez le certificat racine et le certificat intermédiaire :
@@ -72,8 +72,10 @@ openssl verify \
 openssl verify \
     -CAfile sportludique-root.crt.pem \
     -untrusted autorite/certificats/ca-intermediaire.crt \
-    serveur/certificats/web.crt
+    serveur/certificats/wildcard.crt
 ```
+
+# faire signer par lintermediaire
 
 ## 2. Création de la chaîne de confiance
 
@@ -82,7 +84,7 @@ openssl verify \
 - Placez-vous à la racine du répertoire contenant les dossiers serveur et autorite. Exécutez la commande suivante :
 
 ```
-cat serveur/certificats/web.crt \
+cat serveur/certificats/wildcard.crt \
     autorite/certificats/ca-intermediaire.crt \
     > serveur/certificats/fullchain.pem
 ```
@@ -131,8 +133,8 @@ sudo mkdir -p /etc/ssl/sportludique/private
 - Exécutez la commande suivante depuis le répertoire contenant le dossier `serveur` :
 
 ```
-sudo cp serveur/certificats/web.crt \
-    /etc/ssl/sportludique/certs/web.crt
+sudo cp serveur/certificats/wildcard.crt \
+    /etc/ssl/sportludique/certs/wildcard.crt
 ```
 
 > Cette commande copie le certificat serveur `web.crt` dans le répertoire des certificats publics d'Apache.
@@ -163,8 +165,8 @@ sudo cp serveur/certificats/fullchain.pem \
 - Exécutez la commande suivante :
 
 ```
-sudo cp serveur/cles/web.key \
-    /etc/ssl/sportludique/private/web.key
+sudo cp serveur/cles/wildcard.key \
+    /etc/ssl/sportludique/private/wildcard.key
 ```
 
 > Si votre clé privée est stockée dans un autre répertoire, adaptez le chemin source de la commande.
@@ -172,20 +174,20 @@ sudo cp serveur/cles/web.key \
 - Modifiez le propriétaire de la clé privée :
 
 ```
-sudo chown root:root /etc/ssl/sportludique/private/web.key
+sudo chown root:root /etc/ssl/sportludique/private/wildcard.key
 ```
 
 - Protégez les permissions du fichier :
 
 ```
-sudo chmod 600 /etc/ssl/sportludique/private/web.key
+sudo chmod 600 /etc/ssl/sportludique/private/wildcard.key
 ```
 
 ### Explication des commandes
 
 - `chown root:root :` attribue le fichier à l'utilisateur `root` et au groupe `root`.
 - `chmod 600 :` autorise uniquement le propriétaire du fichier à lire et à modifier son contenu.
-- `/etc/ssl/sportludique/private/web.key :` correspond au chemin de la clé privée du serveur Web.
+- `/etc/ssl/sportludique/private/wildcard.key :` correspond au chemin de la clé privée du serveur Web.
 
 > Attention : la clé privée `web.key` est un élément sensible de l'infrastructure. Elle ne doit jamais être communiquée aux utilisateurs, copiée dans un répertoire accessible publiquement ou distribuée aux clients.
 
