@@ -103,7 +103,7 @@ Switch_tours(config-if)# switchport mode trunk
 Switch_tours(config-if)# switchport trunk allows vlan 130,230-232
 switch_tours#write memory
 ```
-### VLAN 233 : vlan_dmz
+### VLAN 233 : vlan_dmz_pub
 
 - Ce vlan dmz comme son nom l'indique est la dmz qui contiendra les services exposés depuis internet
 
@@ -149,8 +149,47 @@ switch_tours(config)#interface vlan 234
 switch_tours(config-if)#ip address 192.168.234.1 255.255.255.0
 ```
 
-On sauvegarde
+- On sauvegarde
 ```
 switch_tours#write memory
 ```
 
+
+### VLAN 235 : vlan_dmz_priv
+
+- nommage du vlan 234
+
+```
+switch_tours#conf t
+switch_tours(config)#vlan 235
+switch_tours(config-vlan)#name dmz_priv
+```
+
+- Configuration du port 9 lié au port dmz du firewall en liaison trunk
+
+```
+switch_tours(config)#interface gigabitEthernet 1/0/9
+switch_tours(config-if)#switchport mode trunk
+switch_tours(config-if)#switchport trunk  allowed vlan 233,235
+```
+
+- Activer le port 10 pour le vlan dmz pub (233):
+
+```
+switch_tours(config)#interface gigabitEthernet 1/0/10
+switch_tours(config-if)#switchport mode access
+switch_tours(config-if)#switchport access vlan 233
+```
+
+- Activer le port 11 pour le vlan dmz priv (235):
+
+```
+switch_tours(config)#interface gigabitEthernet 1/0/11
+switch_tours(config-if)#switchport mode access
+switch_tours(config-if)#switchport access vlan 235
+```
+
+- On sauvegarde
+```
+switch_tours#write memory
+```

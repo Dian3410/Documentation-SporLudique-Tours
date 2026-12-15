@@ -1,10 +1,10 @@
 Building configuration...
 
-Current configuration : 2190 bytes
+Current configuration : 2848 bytes
 !
-! Last configuration change at 12:49:43 UTC Mon Sep 28 2026 by dian
-! NVRAM config last updated at 12:50:05 UTC Mon Sep 28 2026 by dian
-! NVRAM config last updated at 12:50:05 UTC Mon Sep 28 2026 by dian
+! Last configuration change at 12:40:16 UTC Tue Dec 8 2026 by morgan
+! NVRAM config last updated at 08:07:52 UTC Tue Dec 15 2026 by morgan
+! NVRAM config last updated at 08:07:52 UTC Tue Dec 15 2026 by morgan
 version 15.1
 service timestamps debug datetime msec
 service timestamps log datetime msec
@@ -21,7 +21,7 @@ aaa new-model
 !
 !
 aaa authentication login default local
-aaa authorization exec default local
+aaa authorization exec default local 
 !
 !
 !
@@ -63,7 +63,7 @@ interface GigabitEthernet0/0
  no ip address
  duplex auto
  speed auto
-!
+!         
 interface GigabitEthernet0/0.130
  encapsulation dot1Q 130
  ip address 10.0.130.251 255.255.255.0
@@ -91,16 +91,26 @@ interface Serial0/0/0
 !
 ip forward-protocol nd
 !
-no ip http server
-no ip http secure-server
+ip http server
+ip http secure-server
 !
 ip nat inside source list ACL_NAT interface GigabitEthernet0/1 overload
+ip nat inside source static udp 192.168.233.1 53 interface GigabitEthernet0/1 53
+ip nat inside source static tcp 192.168.233.1 53 interface GigabitEthernet0/1 53
+ip nat inside source static tcp 192.168.233.3 465 interface GigabitEthernet0/1 465
+ip nat inside source static tcp 192.168.233.3 993 interface GigabitEthernet0/1 993
+ip nat inside source static tcp 192.168.233.3 25 interface GigabitEthernet0/1 25
+ip nat inside source static tcp 192.168.233.25 443 interface GigabitEthernet0/1 443
 ip route 0.0.0.0 0.0.0.0 221.87.137.2
 ip route 172.28.0.0 255.255.0.0 192.168.230.1
+ip route 192.168.233.0 255.255.255.0 192.168.230.1
+ip route 192.168.235.0 255.255.255.0 192.168.230.1
 !
 ip access-list standard ACL_NAT
  permit 192.168.230.0 0.0.0.255
  permit 172.28.64.0 0.0.63.255
+ permit 192.168.233.0 0.0.0.255
+ permit 192.168.235.0 0.0.0.255
 !
 !
 !
@@ -125,3 +135,4 @@ line vty 0 4
 !
 scheduler allocate 20000 1000
 end
+
