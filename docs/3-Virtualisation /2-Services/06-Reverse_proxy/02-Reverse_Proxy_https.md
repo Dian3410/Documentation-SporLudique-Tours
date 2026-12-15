@@ -171,7 +171,7 @@ routeur_tours_R1# write memory
 ```
 
 > conf r2
-
+172.28.65.120
 ```
 routeur_tours_R2# conf t
 routeur_tours_R2(config)# ip nat inside source static tcp 192.168.233.25 443 interface GigabitEthernet0/1 443
@@ -185,3 +185,73 @@ routeur_tours_R2# write memory
 > https://support.sportludique.fr
 
 - Ils doivent tout deux rediriger la requête en HTTPS et afficher le contenu du site
+
+
+## Configurons le site web mail
+
+- Dans le répertoire /etc/nginx/tls 
+> faites: sudo mkdir certificats_serv_mail
+
+
+- Dans /etc/nginx/tls/certificats_serv_web
+> faire: sudo cp fullchain.pem wildcard.key //etc/nginx/tls/certificats_serv_mail/
+
+
+- Dans le répertoire /etc/nginx/sites-available
+> faire: sudo nano https_mail.conf
+
+```
+server {
+    listen 80;
+    server_name mail.tours.sportludique.fr;
+
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name mail.tours.sportludique.fr;
+
+    ssl_certificate /etc/nginx/tls/certificats_serv_mail/fullchain.pem;
+    ssl_certificate_key /etc/nginx/tls/certificats_serv_mail/wildcard.key;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+
+    location / {
+        proxy_pass https://192.168.233.3:443;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+- Redémarrez le service nginx
+
+```
+sudo systemctl restart nginx
+```
+
+- Vérifier la syntaxe de la conf
+
+```
+sudo nginx -t
+nginx: the configuration file /etc/nginx/nginx.conf syntax is ok
+nginx: configuration file /etc/nginx/nginx.conf test is successful
+```
+
+- Activer le site
+
+```
+sudo ln -s /etc/nginx/sites-available/https_mail.conf /etc/nginx/sites-enabled/
+```
+
+- Tester le site
+
+```
+https:/mail.tours.sportludique.fr
+```
+
+> Le site doit afficher le bon contenu.
