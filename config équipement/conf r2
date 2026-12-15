@@ -1,10 +1,10 @@
 Building configuration...
 
-Current configuration : 2286 bytes
+Current configuration : 2530 bytes
 !
-! Last configuration change at 12:09:33 UTC Mon Sep 28 2026 by dian
-! NVRAM config last updated at 05:52:06 UTC Tue Oct 6 2026 by dian
-! NVRAM config last updated at 05:52:06 UTC Tue Oct 6 2026 by dian
+! Last configuration change at 12:01:25 UTC Tue Dec 8 2026 by morgan
+! NVRAM config last updated at 12:01:30 UTC Tue Dec 8 2026 by morgan
+! NVRAM config last updated at 12:01:30 UTC Tue Dec 8 2026 by morgan
 version 15.1
 service timestamps debug datetime msec
 service timestamps log datetime msec
@@ -21,7 +21,7 @@ aaa new-model
 !
 !
 aaa authentication login default local
-aaa authorization exec default local
+aaa authorization exec default local 
 !
 !
 !
@@ -59,11 +59,11 @@ redundancy
 !
 !
 ip ssh version 2
+! 
 !
 !
 !
-!
-!
+!         
 !
 !
 interface Embedded-Service-Engine0/0
@@ -101,16 +101,20 @@ interface Serial0/0/0
 !
 ip forward-protocol nd
 !
-no ip http server
-no ip http secure-server
+ip http server
+ip http secure-server
 !
 ip nat inside source list ACL_NAT interface GigabitEthernet0/1 overload
+ip nat inside source static udp 192.168.233.1 53 interface GigabitEthernet0/1 53
+ip nat inside source static tcp 192.168.233.1 53 interface GigabitEthernet0/1 53
 ip route 0.0.0.0 0.0.0.0 183.44.37.1
 ip route 172.28.0.0 255.255.0.0 192.168.230.1
+ip route 192.168.233.0 255.255.255.0 192.168.230.1
 !
 ip access-list standard ACL_NAT
  permit 192.168.230.0 0.0.0.255
  permit 172.28.64.0 0.0.63.255
+ permit 192.168.233.0 0.0.0.255
 !
 !
 !
@@ -123,7 +127,7 @@ ip access-list standard ACL_NAT
 control-plane
 !
 !
-!
+!         
 line con 0
 line aux 0
 line 2
